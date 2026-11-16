@@ -50,7 +50,7 @@
 ## เอกสารส่วนกลางที่เกี่ยวข้อง
 
 - [ฐานข้อมูล](../../windows-checklist-backend/docs/01-database.md) — ความหมายตาราง ฟิลด์ และเลขสถานะ
-- [เอกสาร Backend](../../windows-checklist-backend/docs/00-index.md) — การรับ Agent และ Business Logic
+- [เอกสาร Backend](https://github.com/forth-ems/windows-checklist-backend/tree/pdt) — การรับ Agent และ Business Logic
 - [Swagger UI ของ API ในเครื่อง](http://localhost:3070/api-docs) — ต้องเปิด Backend ก่อน และเปลี่ยน host ให้ตรงเครื่องที่ใช้งาน
 
 ค่าและจำนวนในหน้าเว็บเป็นข้อมูลที่ API ส่งมาหรือข้อมูลที่เก็บไว้ใน state/cache ณ เวลานั้น ไม่ใช่หลักฐานว่าทั้งองค์กรอัปเดตพร้อมกัน
