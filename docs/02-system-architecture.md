@@ -4,9 +4,11 @@
 
 ## ผังการติดต่อระบบ
 
-[เปิดผังระบบ Audit — ภาษาไทย / IBM Plex Sans Thai](assets/audit-system-architecture.html)
+![ผังระบบ Audit: หน้าเว็บส่งคำขอผ่าน API ส่วนกลางเพื่ออ่านและบันทึกข้อมูลใน MariaDB](assets/audit-system-architecture.png)
 
-ผังเป็น HTML แบบเปิดได้ในเบราว์เซอร์ มี SVG และฟอนต์ฝังในไฟล์ กว้าง 1280 × 720; จอแคบเลื่อนในพื้นที่ผังได้ โดยมี 3 ส่วนหลักคือหน้าเว็บ API และ MariaDB
+ผังแสดง 3 ส่วนหลัก ได้แก่ หน้าเว็บ API ส่วนกลาง และฐานข้อมูล MariaDB พร้อมทิศทางคำขอและผลลัพธ์
+
+[เปิดภาพขนาดเต็ม](assets/audit-system-architecture.png) · [ต้นฉบับผังระบบ](assets/audit-system-architecture.html)
 
 | ส่วน | รับข้อมูล | หน้าที่ | ส่งออก |
 |---|---|---|---|
