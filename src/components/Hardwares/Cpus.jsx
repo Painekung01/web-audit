@@ -7,8 +7,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { Box } from '@mui/material';
-
-const baseIp = import.meta.env.VITE_API_URL;
+import { getCpus } from '../../services/hardwareService';
 
 const rows = [
   { slot: 'Slot 1', capacity: '8 GB', manufacturer: 'Samsung', partNumber: 'M425R1GB4BB0-CQKOL' },
@@ -20,8 +19,7 @@ export default function Cpus({computerId}) {
   
   useEffect(() => {
     async function fetchCpus() {
-      const response = await fetch(`${baseIp}/cpus/${computerId.id}`);
-      const data = await response.json();
+      const data = await getCpus(computerId.id);
       console.log("cpu =>", data);
       setCpus(data);
     }

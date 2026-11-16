@@ -26,6 +26,7 @@ import {
 import {
   AccountTreeOutlined,
   AppsOutlined,
+  BatteryChargingFullOutlined,
   Close,
   ComputerOutlined,
   EditOutlined,
@@ -34,12 +35,17 @@ import {
   InfoOutlined,
   LaptopWindowsOutlined,
   MemoryOutlined,
+  SmartDisplayOutlined,
   StorageOutlined,
   WindowOutlined,
 } from '@mui/icons-material';
 import dayjs from 'dayjs';
-
-const baseIp = import.meta.env.VITE_API_URL;
+import { updateComputer } from '../services/computerService';
+import { getComputerHardware } from '../services/hardwareService';
+import { parseDatabaseDateTime } from '../utilities/dateTime';
+import RamIcon from '../components/icons/RamIcon';
+import GpuIcon from '../components/icons/GpuIcon';
+import DisplayIcon from '../components/icons/DisplayIcon';
 const blue = '#1677ff';
 const border = '#e0e7f1';
 
@@ -47,9 +53,11 @@ const sections = [
   ['Overview', HomeRounded],
   ['Hardware & Profile', ComputerOutlined],
   ['CPU', MemoryOutlined],
-  ['RAM', MemoryOutlined],
+  ['RAM', RamIcon],
   ['Storage', StorageOutlined],
-  ['GPU', ComputerOutlined],
+  ['Battery',BatteryChargingFullOutlined],
+  ['GPU', GpuIcon],
+  ['Display',DisplayIcon],
   ['Network', AccountTreeOutlined],
   ['Programs', AppsOutlined],
   ['OS & Office', WindowOutlined],
@@ -88,6 +96,16 @@ const hardware = {
       ['interface_type', 'Interface'],
     ],
   ],
+  Battery: [
+    'battery',
+    [
+      ['battery_name', 'Name'],
+      ['design_capacity', 'Design Capacity'],
+      ['full_charge_capacity', 'Full Charge Capacity'],
+      ['health_percent', 'Health (%)'],
+      ['status', 'Status'],
+    ],
+  ],
   GPU: [
     'gpus',
     [
@@ -95,6 +113,14 @@ const hardware = {
       ['gpu_type', 'Type'],
       ['vram', 'VRAM (GB)'],
       ['shared_memory', 'Shared Memory'],
+    ],
+  ],
+  Display: [
+    'display',
+    [
+      ['display_name', 'Name'],
+      ['display_type', 'Type'],
+      ['connection_type', 'Connection Type'],
     ],
   ],
   Network: [
@@ -115,6 +141,7 @@ const hardware = {
 };
 
 const editable = [
+  ['computer_name', 'Computer Name'],
   ['dept', 'Department'],
   ['asset', 'Asset Tag'],
   ['location', 'Location'],
@@ -130,8 +157,13 @@ const editable = [
 const display = (value) =>
   value === null || value === undefined || value === '' ? '—' : String(value);
 
-const date = (value) =>
-  value && dayjs(value).isValid() ? dayjs(value).format('DD/MM/YYYY HH:mm:ss') : '—';
+const date = (value) => {
+  const parts = parseDatabaseDateTime(value);
+  if (!parts) return '—';
+
+  const pad = (number) => String(number).padStart(2, '0');
+  return `${pad(parts.day)}/${pad(parts.month)}/${parts.year} ${pad(parts.hour)}:${pad(parts.minute)}:${pad(parts.second)}`;
+};
 
 function InfoCardTest({ title, icon: Icon, rows, action }) {
   return (
@@ -175,11 +207,11 @@ function InfoCardTest({ title, icon: Icon, rows, action }) {
                   py: 0.85,
                 }}
               >
-                {label}
+                {label} 
               </TableCell>
               <TableCell
                 sx={{
-                  color: '#29364e',
+                  color: '#29364e',  
                   borderColor: border,
                   overflowWrap: 'anywhere',
                   py: 0.85,
@@ -214,14 +246,9 @@ function ComputersDialogSessionTest({
 
     Object.values(hardware).forEach(async ([endpoint]) => {
       try {
-        const response = await fetch(
-          `${baseIp}/${endpoint}/${encodeURIComponent(computer.id)}`,
-          { signal: controller.signal }
-        );
-        if (!response.ok) {
-          throw new Error(`Unable to load ${endpoint} (${response.status})`);
-        }
-        const rows = await response.json();
+        const rows = await getComputerHardware(endpoint, computer.id, {
+          signal: controller.signal,
+        });
         if (!Array.isArray(rows)) {
           throw new Error(`Invalid ${endpoint} response`);
         }
@@ -244,41 +271,43 @@ function ComputersDialogSessionTest({
     return () => controller.abort();
   }, [computer.id]);
 
+  const formatPayloadValue = (value, type) => {
+  // ถ้าไม่มีค่า (null, undefined, หรือสตริงว่าง)
+  if (!value) {
+    // ถ้าเป็น date คืนค่า null, ถ้าเป็นชนิดอื่นคืนค่า ''
+    return type === 'date' ? null : '';
+  }
+
+  // ถ้าเป็น date และมีค่า ให้แปลงฟอร์แมต
+  if (type === 'date') {
+    return dayjs(value).format('YYYY-MM-DD');
+  }
+
+  // ฟิลด์ทั่วไปคืนค่าเดิม
+  return value;
+};
+
   async function save() {
     setSaving(true);
     setSaveError('');
 
     try {
-      const payload = Object.fromEntries(
-        editable.map(([key, , type]) => [
-          key,
-          type === 'date'
-            ? form[key]
-              ? dayjs(form[key]).format('YYYY-MM-DD')
-              : null
-            : form[key] ?? '',
-        ])
-      );
-
-      const response = await fetch(
-        `${baseIp}/computers/${encodeURIComponent(form.serial_no)}`,
-        {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          `Unable to save changes (${response.status}). Please try again.`
+        const payload = Object.fromEntries(
+          editable.map(([key, , type]) => [
+            key,
+            formatPayloadValue(form[key], type)
+          ])
         );
-      }
+
+      await updateComputer(form.serial_no, payload);
     } catch (error) {
       setSaveError(error.message);
       setSaving(false);
       return;
     }
+
+
+    console.log("sdfsdddddddddddddddd")
 
     setSaving(false);
     setEditing(false);
@@ -314,13 +343,12 @@ function ComputersDialogSessionTest({
     ['Serial Number', form.serial_no],
     ['Asset Tag', form.asset],
     ['Department', department?.code ?? form.dept],
-    ['Active Time', date(form.last_online)],
+    ['Last Online', date(form.last_online)],
     ['Last Update', date(form.updated_time)],
   ];
 
   const osRows = [
     ['OS', form.os],
-    ['Version', form.os_version ?? form.os_remark],
     ['Architecture', form.architecture],
     ['OS Type', form.os_type],
     ['Office Software', form.office_software],
@@ -347,6 +375,32 @@ function ComputersDialogSessionTest({
   const currentHardware = hardware[section];
   const resource = currentHardware && resources[currentHardware[0]];
   const SectionIcon = sections.find(([label]) => label === section)[1];
+
+  const getInputValue = (key,type,formNew) => {
+    const value = formNew[key]
+
+    if(value === null) return ''
+
+    if(type === 'date'){
+      return dayjs(value).format('YYYY-MM-DD');
+    }
+
+    return value
+  }
+
+
+   const convertNameFromDisplay = (name,type) => {
+
+    console.log(name,type)
+    if (name === "Unknown Display" && type === "Built-in"){
+      return "Internal Display"
+    }
+    if (name === "Unknown Display" && type === "External"){
+      return "External Display"
+    }
+
+    return name;
+   }
 
   return (
     <Dialog
@@ -435,13 +489,29 @@ function ComputersDialogSessionTest({
           component="nav"
           aria-label="Computer details sections"
           sx={{
-            width: { xs: '100%', md: 250 },
+            width: { xs: '100%', md: 'fit-content' },
+            minWidth: { md: 280 },
+            maxWidth: { md: 320 },
             flexShrink: 0,
             bgcolor: '#f8fbff',
             p: 1.5,
             borderRight: `1px solid ${border}`,
             display: { xs: 'flex', md: 'block' },
-            overflow: 'auto',
+            overflowX: 'hidden',
+            overflowY: { xs: 'hidden', md: 'auto' },
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'rgba(79, 96, 128, 0.55) transparent',
+            '&::-webkit-scrollbar': {
+              width: 6,
+              height: 6,
+            },
+            '&::-webkit-scrollbar-track': {
+              backgroundColor: 'transparent',
+            },
+            '&::-webkit-scrollbar-thumb': {
+              backgroundColor: 'rgba(79, 96, 128, 0.55)',
+              borderRadius: 8,
+            },
           }}
         >
           {sections.map(([label, Icon]) => {
@@ -507,7 +577,7 @@ function ComputersDialogSessionTest({
           >
             <SectionIcon />
             <Typography component="h3" sx={{ fontWeight: 700 }}>
-              {section}
+              {section} 
             </Typography>
           </Box>
 
@@ -636,11 +706,7 @@ function ComputersDialogSessionTest({
                       </Button>
                     }
                   />
-                  <InfoCardTest
-                    title="Quick Info"
-                    icon={InfoOutlined}
-                    rows={quickRows}
-                  />
+
                 </Box>
 
                 <Box sx={{ display: 'grid', gap: 2 }}>
@@ -648,17 +714,6 @@ function ComputersDialogSessionTest({
                     title="Operating System"
                     icon={WindowOutlined}
                     rows={osRows}
-                  />
-                  <InfoCardTest
-                    title="Network"
-                    icon={AccountTreeOutlined}
-                    rows={[
-                      ['Hostname', form.computer_name],
-                      ['IP Address', network?.ipv4],
-                      ['MAC Address', network?.mac_address],
-                      ['Adapter', network?.name],
-                      ['Status', network?.status],
-                    ]}
                   />
                 </Box>
               </Box>
@@ -694,14 +749,7 @@ function ComputersDialogSessionTest({
                       disabled={saving} // ล็อกห้ามแก้ไขขณะที่กำลังบันทึกข้อมูล
                       select={key === 'dept'} // ถ้าเป็นฟิลด์แผนก ('dept') จะเปลี่ยนเป็น Dropdown (Select)
                       type={type ?? 'text'} // กำหนดประเภท input เช่น 'date' หรือค่าเริ่มต้นเป็น 'text'
-                      value={
-                        // จัดการค่าที่แสดงในช่องกรอก
-                        type === 'date'
-                          ? form[key]
-                            ? dayjs(form[key]).format('YYYY-MM-DD') // แปลงวันที่ให้อยู่ในฟอร์แมต YYYY-MM-DD สำหรับ input type="date"
-                            : ''
-                          : form[key] ?? '' // ฟิลด์ทั่วไป หากเป็น null/undefined ให้ใส่ '' ป้องกัน warning
-                      }
+                      value={getInputValue(key,type,form)}
                       onChange={(event) =>
                         // อัปเดตค่าใน state form เฉพาะฟิลด์ [key] นั้นๆ
                         setForm((previous) => ({
@@ -716,7 +764,7 @@ function ComputersDialogSessionTest({
                     >
                       {/* รายการตัวเลือกสำหรับ Dropdown แผนก (เมื่อ key === 'dept') */}
                       {key === 'dept' ? (
-                        [
+                        [ 
                           // ตัวเลือกแรกสำหรับกรณีไม่ระบุแผนก / ล้างค่า
                           <MenuItem key="empty" value="">
                             —
@@ -755,17 +803,30 @@ function ComputersDialogSessionTest({
 
           {/* Section: OS & Office */}
           {section === 'OS & Office' && (
-            <InfoCardTest
-              title="Operating System"
-              icon={WindowOutlined}
-              rows={[
-                ...osRows,
-                ['OS Remark', form.os_remark],
-                ['Software Remark', form.sw_remark],
-                ['Software Type', form.sw_type],
-              ]}
-            />
+            <Box sx={{ display: 'grid', gap: 2 }}>
+              <InfoCardTest
+                title="Operating System"
+                icon={WindowOutlined}
+                rows={[
+                  ['OS', form.os],
+                  ['Architecture', form.architecture],
+                  ['OS Type', form.os_type],
+                  ['OS Remark', form.os_remark],
+                ]}
+              />
+              <InfoCardTest
+                title="Office 365"
+                icon={AppsOutlined}
+                rows={[
+                  ['Office Software', form.office_software],
+                  ['Office Email', form.office_email],
+                  ['Software Remark', form.sw_remark],
+                  ['Software Type', form.sw_type],
+                ]}
+              />
+            </Box>
           )}
+
 
           {/* Section: History */}
           {section === 'History' && (
@@ -827,6 +888,7 @@ function ComputersDialogSessionTest({
                 >
                   <Table size="small" aria-label={`${section} details`}>
                     <TableHead sx={{ bgcolor: '#f8faff' }}>
+                      
                       <TableRow>
                         {currentHardware[1].map(([key, label]) => (
                           <TableCell
@@ -834,17 +896,30 @@ function ComputersDialogSessionTest({
                             sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}
                           >
                             {label}
+                            
                           </TableCell>
                         ))}
                       </TableRow>
                     </TableHead>
                     <TableBody>
                       {resource?.rows.map((row, index) => (
-                        <TableRow key={row.id ?? index}>
-                          {currentHardware[1].map(([key]) => (
-                            <TableCell key={key}>{display(row[key])}</TableCell>
-                          ))}
-                        </TableRow>
+                        
+                          <TableRow key={row.id ?? index}>
+                            {section === "Display" ? (
+                              currentHardware[1].map(([key]) => (
+                                <TableCell key={key}>
+                                  {key === 'display_name' 
+                                    ? convertNameFromDisplay(display(row[key]), row.display_type)
+                                    : display(row[key])
+                                  }
+                                </TableCell>
+                              ))
+                            ) : (
+                              currentHardware[1].map(([key]) => (
+                                <TableCell key={key}>{display(row[key])}</TableCell>
+                              ))
+                            )}
+                          </TableRow>
                       ))}
                       {!resource?.rows.length && (
                         <TableRow>

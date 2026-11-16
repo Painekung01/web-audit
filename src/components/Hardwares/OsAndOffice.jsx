@@ -51,40 +51,68 @@ export default function OsAndOffice({ formData = {}, setFormData, departments = 
     }
   };
 
+  // แยกฟังก์ชันเรนเดอร์เนื้อหาใน Cell ออกมา เพื่อตัดปัญหา Ternary ซ้อนกันใน JSX
+  const renderCellContent = (cell) => {
+    if (cell.type === 'select') {  
+      return (
+        <FormControl fullWidth variant="standard">
+          <Select
+            sx={{
+              width: '100%',
+              fontSize: '0.875rem',
+              '& .MuiSelect-select': {
+                py: 0.25,
+                px: 0,
+              },
+            }}
+            id="department-select"
+            value={cell.value ?? ''}
+            onChange={(event) => handleChange(cell.field, event.target.value)}
+            input={<BootstrapInput />}
+          >
+            {departments?.map((department) => (
+              <MenuItem key={department.id} value={department.id}>
+                {department.code}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      );
+    }
+
+    if (cell.type === 'input') {
+      return (
+        <BootstrapInput
+          fullWidth
+          id="asset-input"
+          value={cell.value ?? ''}
+          onChange={(event) => handleChange(cell.field, event.target.value)}
+          placeholder="Asset..."
+          sx={{ width: '100%' }}
+        />
+      );
+    }
+
+    return cell.value || '---';
+  };
+
   const rows = [
     // Row 1
     [
       { label: 'Os', value: data.os, type: 'text' },
       { label: 'Os Remark', value: data.os_remark, type: 'text' },
       { label: 'Os Type', value: data.os_type, type: 'text' },
-  
     ],
     // Row 2
     [
-    //   {
-    //     label: 'Department',
-    //     value: data.dept,
-    //     type: 'select',
-    //     highlight: true,
-    //     field: 'dept',
-    //   },
       { label: 'Office Software', value: data.office_software, type: 'text' },
       { label: 'Office Email', value: data.office_email, type: 'text' },
       { label: 'Sw Remark', value: data.sw_remark, type: 'text' },
-  
     ],
     // Row 3
     [
-    //   {
-    //     label: 'Asset',
-    //     value: data.asset,
-    //     type: 'input',
-    //     highlight: true,
-    //     field: 'asset',
-    //   },
-     { label: 'Sw Type', value: data.sw_type, type: 'text' },
+      { label: 'Sw Type', value: data.sw_type, type: 'text' },
       { label: 'Architecture', value: data.architecture, type: 'text' },
-    //   { label: 'Serial Number', value: data.serial_no, type: 'text' },
     ],
   ];
 
@@ -137,41 +165,7 @@ export default function OsAndOffice({ formData = {}, setFormData, departments = 
                           fontSize: '0.875rem',
                         }}
                       >
-                        {cell.type === 'select' ? (
-                          <FormControl fullWidth variant="standard">
-                            <Select
-                              sx={{
-                                width: '100%',
-                                fontSize: '0.875rem',
-                                '& .MuiSelect-select': {
-                                  py: 0.25,
-                                  px: 0,
-                                },
-                              }}
-                              id="department-select"
-                              value={cell.value ?? ''}
-                              onChange={(event) => handleChange(cell.field, event.target.value)}
-                              input={<BootstrapInput />}
-                            >
-                              {departments?.map((department) => (
-                                <MenuItem key={department.id} value={department.id}>
-                                  {department.code}
-                                </MenuItem>
-                              ))}
-                            </Select>
-                          </FormControl>
-                        ) : cell.type === 'input' ? (
-                          <BootstrapInput
-                            fullWidth
-                            id="asset-input"
-                            value={cell.value ?? ''}
-                            onChange={(event) => handleChange(cell.field, event.target.value)}
-                            placeholder="Asset..."
-                            sx={{ width: '100%' }}
-                          />
-                        ) : (
-                          cell.value || '---'
-                        )}
+                        {renderCellContent(cell)}
                       </TableCell>
                     </React.Fragment>
                   );

@@ -7,16 +7,14 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { Box } from '@mui/material';
-
-const baseIp = import.meta.env.VITE_API_URL;
+import { getPrinters } from '../../services/hardwareService';
 
 export default function Printer({ computerId }) {
     const [battery, setBattery] = useState([]);
 
     useEffect(() => {
         async function fetchStorages() {
-            const response = await fetch(`${baseIp}/printer/${computerId.id}`);
-            const data = await response.json();
+            const data = await getPrinters(computerId.id);
             console.log("storages =>", data);
             setBattery(data);
         }

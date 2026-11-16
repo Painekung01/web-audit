@@ -3,7 +3,7 @@ import InputBase from '@mui/material/InputBase';
 import IconButton from '@mui/material/IconButton';
 import SearchIcon from '@mui/icons-material/Search';
 
-export default function CustomizedInputBase({ value, onChange, placeholder = "Search..." }) {
+export default function CustomizedInputBase({ value, onChange, placeholder = "Search...", sx = {} }) {
   return (
     <Paper
       component="form"
@@ -26,6 +26,7 @@ export default function CustomizedInputBase({ value, onChange, placeholder = "Se
           borderColor: 'primary.main',
           boxShadow: (theme) => `0 0 0 1px ${theme.palette.primary.main}`,
         },
+        ...sx,
       }}
     >
       <InputBase

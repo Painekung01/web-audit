@@ -7,8 +7,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { Box } from '@mui/material';
-
-const baseIp = import.meta.env.VITE_API_URL;
+import { getRams } from '../../services/hardwareService';
 
 const rows = [
   { slot: 'Slot 1', capacity: '8 GB', manufacturer: 'Samsung', partNumber: 'M425R1GB4BB0-CQKOL' },
@@ -20,8 +19,7 @@ export default function Rams({computerId}) {
   
   useEffect(() => {
     async function fetchRams() {
-      const response = await fetch(`${baseIp}/rams/${computerId.id}`);
-      const data = await response.json();
+      const data = await getRams(computerId.id);
       console.log("ram =>", data);
       setRams(data);
     }

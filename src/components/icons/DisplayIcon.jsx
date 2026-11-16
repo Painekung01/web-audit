@@ -1,0 +1,17 @@
+import React from 'react';
+
+export default function DisplayIcon(props) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20px"
+      height="20px"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      {...props}
+    >
+      <title>display-fill</title>
+      <path d="M19 4a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm-8.293 4.293a1 1 0 0 0-1.414 0l-3 3a1 1 0 1 0 1.414 1.414l3-3a1 1 0 0 0 0-1.414m-3-1a1 1 0 0 0-1.414 0l-1 1a1 1 0 1 0 1.414 1.414l1-1a1 1 0 0 0 0-1.414" />
+    </svg>
+  );
+}

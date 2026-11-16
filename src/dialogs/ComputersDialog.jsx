@@ -39,7 +39,8 @@ import Networks from "../components/Hardwares/Network";
 import Battery from "../components/Hardwares/Battery";
 import Printer from "../components/Hardwares/Printers";
 import Programs from "../components/Hardwares/Programs";
-const baseIp = import.meta.env.VITE_API_URL
+import { updateComputer } from '../services/computerService';
+import { getPrograms } from '../services/hardwareService';
 
 const samplePrograms = [
     { id: 1, name: "Google Chrome" },
@@ -60,34 +61,10 @@ function ComputersDialog({ open, computer, departments, onClose, onSaveSuccess }
         if (computer) {
             async function programs() {
 
-                const response = await fetch(
-                    `${baseIp}/programs/${computer.id}`,
-                    {
-                        method: "GET",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-
-                    }
-                );
-                const data = await response.json();
+                const data = await getPrograms(computer.id);
                 console.log("pro =>", data);
                 setPrograms(data);
             }
-
-            // async function storages() {
-            //     const response = await fetch(`${baseIp}/storages/${computer.id}`);
-            //     const data = await response.json();
-            //     console.log("storage =>", data);
-            //     setStorages(data);
-            // }
-
-            // async function rams() {
-            //     const response = await fetch(`${baseIp}/rams/${computer.id}`);
-            //     const data = await response.json();
-            //     console.log("ram =>", data);
-            //     setRams(data);
-            // }
 
             programs();
 
@@ -115,25 +92,13 @@ function ComputersDialog({ open, computer, departments, onClose, onSaveSuccess }
             remark2: formData.remark2
         };
 
-        const response = await fetch(
-            `${baseIp}/computers/${formData.serial_no}`,
-            {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(updateData)
-            }
-        );
-
-        const data = await response.json();
-
-        if (response.ok) {
-            console.log(data.message);
+        try {
+            const data = await updateComputer(formData.serial_no, updateData);
+            console.log(data?.message);
             onSaveSuccess(formData);
             onClose();
-        } else {
-            console.error(data.message);
+        } catch (error) {
+            console.error(error.message);
         }
     }
 

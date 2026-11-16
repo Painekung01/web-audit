@@ -11,6 +11,7 @@ import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import InputBase from '@mui/material/InputBase';
 import { styled } from '@mui/material/styles';
+import { parseDatabaseDateTime } from '../../utilities/dateTime';
 
 const BootstrapInput = styled(InputBase)(() => ({
   '& .MuiInputBase-input': {
@@ -52,18 +53,17 @@ export default function Profiles({ formData = {}, setFormData, departments = [],
   };
 
   const dateFormat = (isoString) => {
-    if (!isoString) return '-';
-    const d = new Date(isoString);
-    if (isNaN(d.getTime())) return '-';
+    const parts = parseDatabaseDateTime(isoString);
+    if (!parts) return '-';
 
     const pad = (n) => String(n).padStart(2, '0');
-    const day = pad(d.getDate());
-    const month = pad(d.getMonth() + 1);
-    const year = d.getFullYear();
+    const day = pad(parts.day);
+    const month = pad(parts.month);
+    const year = parts.year;
 
-    const hours = pad(d.getHours());
-    const minutes = pad(d.getMinutes());
-    const seconds = pad(d.getSeconds());
+    const hours = pad(parts.hour);
+    const minutes = pad(parts.minute);
+    const seconds = pad(parts.second);
 
     return `${day}/${month}/${year} : ${hours}:${minutes}:${seconds}`;
   };

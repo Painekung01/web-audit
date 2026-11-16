@@ -8,8 +8,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { Box } from '@mui/material';
-
-const baseIp = import.meta.env.VITE_API_URL;
+import { getNetwork } from '../../services/hardwareService';
 
 
 export default function Networks({computerId}) {
@@ -17,8 +16,7 @@ export default function Networks({computerId}) {
   
   useEffect(() => {
     async function fetNetworks() {
-      const response = await fetch(`${baseIp}/network/${computerId.id}`);
-      const data = await response.json();
+      const data = await getNetwork(computerId.id);
       console.log("network =>", data);
       setNetworks(data);
     }

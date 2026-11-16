@@ -1,16 +1,9 @@
-# React + Vite
+# Audit Reports
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+หน้าเว็บสำหรับเจ้าหน้าที่ IT Support ใช้ตรวจข้อมูลคอมพิวเตอร์ รายการโปรแกรมและสิทธิ์การใช้งาน สถานะ Agent และรายการเปลี่ยน RAM/Storage จากข้อมูลของ API ส่วนกลาง
 
-Currently, two official plugins are available:
+พัฒนาด้วย React, Material UI และ Vite หน้าเว็บติดต่อ Backend ผ่าน HTTP API ส่วน Backend เป็นผู้จัดการนโยบาย Audit และฐานข้อมูล MariaDB
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- [เอกสารและสารบัญ](docs/00-index.md)
+- [ติดตั้ง ตั้งค่า และรัน](docs/01-setup-and-configuration.md)
+- [ภาพรวมระบบ](docs/02-system-architecture.md)

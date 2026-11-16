@@ -7,8 +7,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { Box } from '@mui/material';
-
-const baseIp = import.meta.env.VITE_API_URL;
+import { getGpus } from '../../services/hardwareService';
 
 
 export default function Gpus({computerId}) {
@@ -16,8 +15,7 @@ export default function Gpus({computerId}) {
   
   useEffect(() => {
     async function fetchGpus() {
-      const response = await fetch(`${baseIp}/gpus/${computerId.id}`);
-      const data = await response.json();
+      const data = await getGpus(computerId.id);
       console.log("gpu =>", data);
       setGpus(data);
     }

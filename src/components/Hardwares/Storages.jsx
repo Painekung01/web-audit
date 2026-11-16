@@ -7,8 +7,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { Box } from '@mui/material';
-
-const baseIp = import.meta.env.VITE_API_URL;
+import { getStorages } from '../../services/hardwareService';
 
 
 
@@ -17,8 +16,7 @@ export default function Storages({computerId}) {
   
   useEffect(() => {
     async function fetchStorages() {
-      const response = await fetch(`${baseIp}/storages/${computerId.id}`);
-      const data = await response.json();
+      const data = await getStorages(computerId.id);
       console.log("storages =>", data);
       setStorages(data);
     }
